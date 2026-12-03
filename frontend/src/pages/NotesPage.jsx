@@ -18,6 +18,72 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useStudy } from '../context/StudyContext';
 
+const STANDALONE_LIST_MARKER = /^[\s\u25a0\u25a1\u25aa\u25ab\u25fb\u25fc\u2610\u2611\u2612\u2022\u2023\u25cf\u25cb\u25e6\ufffd]+$/u;
+const LIST_ITEM_PREFIX = /^\s*[•●▪◦‣⁃*-]\s+/u;
+const BOX_PREFIX = /^\s*[\u25a0\u25a1\u25aa\u25ab\u25fb\u25fc\u2610\u2611\u2612\ufffd]+\s*/u;
+
+function parseExtractedPageContent(content) {
+  const blocks = [];
+  const paragraphLines = [];
+  let listItems = [];
+  let nextLineIsListItem = false;
+
+  const flushParagraph = (beforeList = false) => {
+    if (paragraphLines.length === 0) return;
+    const text = paragraphLines.join(' ').replace(/\s+/g, ' ').trim();
+    const isHeading =
+      beforeList &&
+      text.length <= 80 &&
+      (text.endsWith('?') || !/[.!?:;]$/.test(text));
+    blocks.push({ type: isHeading ? 'heading' : 'paragraph', text });
+    paragraphLines.length = 0;
+  };
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    blocks.push({ type: 'list', items: listItems });
+    listItems = [];
+  };
+
+  for (const rawLine of String(content || '').replace(/\r\n?/g, '\n').split('\n')) {
+    const line = rawLine.replace(/[\ufffd\ue000-\uf8ff]/g, '').trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      nextLineIsListItem = false;
+      continue;
+    }
+
+    if (STANDALONE_LIST_MARKER.test(rawLine.trim())) {
+      flushParagraph(true);
+      nextLineIsListItem = true;
+      continue;
+    }
+
+    const prefixedItem = line.match(LIST_ITEM_PREFIX);
+    if (prefixedItem) {
+      flushParagraph(true);
+      listItems.push(line.slice(prefixedItem[0].length).trim());
+      nextLineIsListItem = false;
+      continue;
+    }
+
+    if (nextLineIsListItem || BOX_PREFIX.test(line)) {
+      flushParagraph(true);
+      listItems.push(line.replace(BOX_PREFIX, '').trim());
+      nextLineIsListItem = false;
+      continue;
+    }
+
+    flushList();
+    paragraphLines.push(line);
+  }
+
+  flushParagraph();
+  flushList();
+  return blocks;
+}
+
 export default function NotesPage() {
   const {
     notes,
@@ -666,9 +732,34 @@ export default function NotesPage() {
                             <p className="text-[11px] text-slate-400">Extracted lecture text</p>
                           </div>
                         </div>
-                        <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-slate-700 sm:text-base">
-                          {page.content}
-                        </pre>
+                        <div className="space-y-3 text-sm leading-7 text-slate-700 sm:text-base">
+                          {parseExtractedPageContent(page.content).map((block, index) => {
+                            if (block.type === 'list') {
+                              return (
+                                <ul key={index} className="space-y-2 pl-1">
+                                  {block.items.map((item, itemIndex) => (
+                                    <li key={itemIndex} className="flex items-start gap-3">
+                                      <span className="mt-[0.7rem] h-1.5 w-1.5 shrink-0 rounded-full bg-lavender-500" />
+                                      <span className="min-w-0">{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              );
+                            }
+                            if (block.type === 'heading') {
+                              return (
+                                <h5 key={index} className="pt-2 text-base font-extrabold leading-6 text-slate-900 sm:text-lg">
+                                  {block.text}
+                                </h5>
+                              );
+                            }
+                            return (
+                              <p key={index} className="max-w-3xl whitespace-pre-wrap">
+                                {block.text}
+                              </p>
+                            );
+                          })}
+                        </div>
                       </div>
                     ))}
                   </section>
