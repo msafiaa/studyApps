@@ -110,53 +110,82 @@ export default function FlashcardsPage() {
   };
 
   const card = cards[currentIndex];
+  const sessionProgress = cards.length ? Math.round(((currentIndex + 1) / cards.length) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Flashcards</h1>
-        <p className="text-sm text-slate-500">
-          Active recall cards with definitions, short explanations, examples, and mastery tracking.
-        </p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-lavender-800 via-lavender-700 to-lavender-600 p-6 text-white shadow-soft sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[28px] border-white/10" />
+        <div className="relative max-w-2xl">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white/90">
+            <Sparkles className="h-3.5 w-3.5" />
+            ACTIVE RECALL
+          </span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Make it stick.</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
+            Try to remember the answer, reveal it, then mark how well you knew it. Your next review gets easier.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-white/15 px-3 py-1.5">1. Think</span>
+            <span className="rounded-full bg-white/15 px-3 py-1.5">2. Reveal</span>
+            <span className="rounded-full bg-white/15 px-3 py-1.5">3. Rate yourself</span>
+          </div>
+        </div>
       </div>
 
       <NoteSelector title="Generate Flashcards From Selected Notes" />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-lavender-200 bg-white p-4 shadow-soft">
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs font-semibold text-slate-600">
-            Deck Size:
+      <div className="grid gap-3 rounded-2xl border border-lavender-200 bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex items-center gap-3 rounded-xl bg-lavender-50 p-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lavender-700 shadow-sm">
+            <Layers className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xl font-extrabold text-slate-900">{stats.total}</p>
+            <p className="text-xs font-medium text-slate-500">Cards in your deck</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl bg-emerald-50 p-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+            <CheckCircle2 className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xl font-extrabold text-slate-900">{stats.know_it}</p>
+            <p className="text-xs font-medium text-slate-500">Feeling confident</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl bg-blush-50 p-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blush-500 shadow-sm">
+            <RotateCw className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xl font-extrabold text-slate-900">{stats.need_practice}</p>
+            <p className="text-xs font-medium text-slate-500">To practise again</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-center">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600">Deck size</span>
             <select
+              aria-label="Flashcard deck size"
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
-              className="ml-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm font-semibold"
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm font-semibold text-slate-800"
             >
-              <option value={8}>8 Cards</option>
-              <option value={12}>12 Cards</option>
-              <option value={20}>20 Cards</option>
+              <option value={8}>8 cards</option>
+              <option value={12}>12 cards</option>
+              <option value={20}>20 cards</option>
             </select>
-          </label>
+          </div>
           <button
             type="button"
             onClick={handleGenerate}
             disabled={generating || selectedNoteIds.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl bg-lavender-600 px-4 py-2 text-sm font-bold text-white hover:bg-lavender-700 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-lavender-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-lavender-700 disabled:cursor-not-allowed disabled:opacity-50 lg:w-full"
           >
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Generate Flashcards
+            {generating ? 'Building your deck…' : 'Create a deck'}
           </button>
-        </div>
-
-        <div className="flex items-center gap-3 text-xs font-semibold">
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
-            Know It: {stats.know_it}
-          </span>
-          <span className="rounded-full bg-blush-50 px-3 py-1 text-blush-500">
-            Need Practice: {stats.need_practice}
-          </span>
-          <span className="rounded-full bg-lavender-100 px-3 py-1 text-lavender-700">
-            Completion: {stats.completion_percent}%
-          </span>
         </div>
       </div>
 
@@ -170,10 +199,10 @@ export default function FlashcardsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {[
-            { id: 'all', label: `All (${stats.total})` },
-            { id: 'need_practice', label: `Difficult / Need Practice (${stats.need_practice})` },
-            { id: 'unseen', label: `Unseen (${stats.unseen})` },
-            { id: 'know_it', label: `Mastered (${stats.know_it})` },
+            { id: 'all', label: `All cards · ${stats.total}` },
+            { id: 'need_practice', label: `Practise again · ${stats.need_practice}` },
+            { id: 'unseen', label: `New · ${stats.unseen}` },
+            { id: 'know_it', label: `Confident · ${stats.know_it}` },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -197,7 +226,7 @@ export default function FlashcardsPage() {
           className="inline-flex items-center gap-1.5 rounded-xl border border-lavender-200 bg-white px-3.5 py-2 text-xs font-bold text-lavender-700 hover:bg-lavender-50 disabled:opacity-50"
         >
           <Shuffle className="h-3.5 w-3.5" />
-          Shuffle Deck
+          Mix cards
         </button>
       </div>
 
@@ -207,81 +236,128 @@ export default function FlashcardsPage() {
           <Loader2 className="h-8 w-8 animate-spin text-lavender-600" />
         </div>
       ) : !card ? (
-        <div className="rounded-3xl border border-dashed border-lavender-300 bg-white p-12 text-center">
-          <Layers className="mx-auto mb-3 h-10 w-10 text-lavender-400" />
-          <p className="font-bold text-slate-700">No flashcards in this view yet.</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Select your lecture notes above and click Generate Flashcards.
+        <div className="rounded-3xl border border-dashed border-lavender-300 bg-white p-10 text-center shadow-soft sm:p-14">
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-lavender-100 text-lavender-700">
+            <Layers className="h-7 w-7" />
+          </span>
+          <p className="text-lg font-extrabold text-slate-800">Your next study session starts here.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            Choose one or more notes above, then create a deck to turn key ideas into quick recall practice.
           </p>
         </div>
       ) : (
-        <div className="mx-auto max-w-2xl space-y-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>
-              Card {currentIndex + 1} of {cards.length}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-lavender-700 border border-lavender-200">
-              <BookOpen className="h-3.5 w-3.5" />
-              {card.topic} • Page {card.source_page}
-            </span>
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="rounded-2xl border border-lavender-100 bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-extrabold text-slate-900">
+                  Your study round <span className="text-lavender-700">{currentIndex + 1}</span>
+                  <span className="font-medium text-slate-400"> / {cards.length}</span>
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {flipped ? 'Answer revealed — rate your recall below.' : 'Pause and try to remember before revealing.'}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-50 px-3 py-1.5 text-xs font-semibold text-lavender-800">
+                <BookOpen className="h-3.5 w-3.5" />
+                {card.topic} · Page {card.source_page}
+              </span>
+            </div>
+            <div
+              className="h-2 overflow-hidden rounded-full bg-slate-100"
+              role="progressbar"
+              aria-label="Flashcard session progress"
+              aria-valuenow={sessionProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-lavender-500 to-blush-400 transition-all duration-500"
+                style={{ width: `${sessionProgress}%` }}
+              />
+            </div>
           </div>
 
           {/* 3D Flip Card */}
           <div
+            role="button"
+            tabIndex={0}
             onClick={() => setFlipped((f) => !f)}
-            className="perspective-1000 cursor-pointer select-none"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setFlipped((f) => !f);
+              }
+            }}
+            aria-label={flipped ? 'Show question' : 'Reveal answer'}
+            className="perspective-1000 group block w-full cursor-pointer select-none rounded-3xl text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender-300"
           >
             <div
-              className={`transform-style-3d relative min-h-[300px] w-full transition-transform duration-500 ${
+              className={`transform-style-3d relative min-h-[330px] w-full transition-transform duration-500 motion-reduce:transition-none ${
                 flipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front */}
-              <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-lavender-200 bg-white p-8 text-center shadow-card">
-                <span className="mb-3 rounded-full bg-lavender-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-lavender-700">
-                  Concept / Question
+              <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-y-auto rounded-3xl border border-lavender-200 bg-gradient-to-br from-white via-white to-lavender-50 p-7 text-center shadow-card transition group-hover:border-lavender-300 sm:p-10">
+                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-lavender-100 text-lavender-700">
+                  <BookOpen className="h-6 w-6" />
                 </span>
-                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{card.front}</h2>
-                <p className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-lavender-500">
-                  <RotateCw className="h-3.5 w-3.5" />
-                  Click card to flip for answer
-                </p>
+                <span className="mb-3 rounded-full bg-lavender-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-lavender-700">
+                  Think it through
+                </span>
+                <h2 className="max-w-2xl text-xl font-extrabold leading-snug text-slate-900 sm:text-3xl">
+                  {card.front}
+                </h2>
+                <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-lavender-700 shadow-sm ring-1 ring-lavender-100">
+                  <RotateCw className="h-4 w-4" />
+                  Tap to reveal answer
+                </span>
               </div>
 
               {/* Back */}
-              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-lavender-300 bg-gradient-to-br from-white to-lavender-50 p-7 shadow-card overflow-y-auto">
-                <div>
-                  <span className="inline-block rounded-full bg-blush-100 px-3 py-0.5 text-xs font-bold text-blush-500">
-                    Definition
+              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-3xl border border-lavender-300 bg-gradient-to-br from-white to-lavender-50 p-6 shadow-card sm:p-8">
+                <div className="mx-auto w-full max-w-2xl">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-800">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Answer
                   </span>
-                  <p className="mt-2 text-base font-bold leading-relaxed text-slate-900">
+                  <p className="mt-4 text-lg font-bold leading-relaxed text-slate-900 sm:text-xl">
                     {card.definition}
                   </p>
 
                   {card.explanation && (
-                    <div className="mt-3 rounded-xl bg-white/90 p-3 text-sm text-slate-700 border border-lavender-100">
-                      <span className="font-bold text-lavender-700">Why it matters: </span>
+                    <div className="mt-4 rounded-2xl border border-lavender-100 bg-white/90 p-4 text-sm leading-6 text-slate-700">
+                      <span className="mb-1 block text-xs font-extrabold uppercase tracking-wider text-lavender-700">
+                        Why it matters
+                      </span>
                       {card.explanation}
                     </div>
                   )}
 
                   {card.example && (
-                    <div className="mt-2.5 rounded-xl bg-lavender-100/70 p-3 text-xs text-lavender-900">
-                      <span className="font-bold">Example: </span>
+                    <div className="mt-3 rounded-2xl bg-lavender-100/70 p-4 text-sm leading-6 text-lavender-900">
+                      <span className="mb-1 block text-xs font-extrabold uppercase tracking-wider">Example</span>
                       {card.example}
                     </div>
                   )}
                 </div>
 
-                <p className="mt-3 text-center text-[11px] font-medium text-slate-400">
-                  Click card to flip back
+                <p className="mt-4 text-center text-xs font-semibold text-slate-400">
+                  Tap to see the question again
                 </p>
               </div>
             </div>
           </div>
 
           {/* Card Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-4 text-center">
+              <p className="text-sm font-extrabold text-slate-800">How well did you remember it?</p>
+              <p className="mt-1 text-xs text-slate-500">
+                {flipped ? 'Choose honestly — this helps pick what to review next.' : 'Reveal the answer first, then choose.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               disabled={currentIndex === 0}
@@ -295,27 +371,30 @@ export default function FlashcardsPage() {
               Previous
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={() => handleMark('need_practice')}
-                className="rounded-xl border border-blush-300 bg-blush-50 px-4 py-2.5 text-sm font-bold text-blush-500 transition hover:bg-blush-100"
+                disabled={!flipped}
+                className="rounded-xl border border-blush-300 bg-blush-50 px-4 py-2.5 text-sm font-bold text-blush-500 transition hover:bg-blush-100 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                Need Practice
+                Practise again
               </button>
               <button
                 type="button"
                 onClick={() => handleMark('know_it')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                disabled={!flipped}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Know It
+                I knew it
               </button>
               <button
                 type="button"
                 onClick={() => handleDeleteCard(card.id)}
-                className="rounded-xl p-2.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                className="rounded-xl p-2.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                 title="Delete flashcard"
+                aria-label="Delete flashcard"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -333,6 +412,7 @@ export default function FlashcardsPage() {
               Next
               <ArrowRight className="h-4 w-4" />
             </button>
+            </div>
           </div>
         </div>
       )}

@@ -570,15 +570,18 @@ export default function NotesPage() {
 
       {/* Extracted Text & Topic Summary Drawer Modal */}
       {(viewingNote || loadingDetail) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-lavender-100 bg-lavender-50 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-lavender-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-lavender-600">
+                  Your study notes
+                </p>
+                <h3 className="text-lg font-extrabold text-slate-900 sm:text-xl">
                   {viewingNote ? viewingNote.title : 'Loading note...'}
                 </h3>
                 {viewingNote && (
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     {viewingNote.subject} • {viewingNote.topic} • {viewingNote.page_count} page(s)
                   </p>
                 )}
@@ -586,55 +589,89 @@ export default function NotesPage() {
               <button
                 type="button"
                 onClick={() => setViewingNote(null)}
-                className="rounded-xl p-1.5 text-slate-500 hover:bg-white"
+                aria-label="Close note"
+                className="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 transition hover:border-lavender-300 hover:bg-lavender-50 hover:text-lavender-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-6">
+            <div className="flex-1 space-y-7 overflow-y-auto bg-slate-50/70 p-4 sm:p-7">
               {loadingDetail ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="h-7 w-7 animate-spin text-lavender-600" />
                 </div>
               ) : (
                 <>
-                  <div className="rounded-2xl border border-lavender-200 bg-lavender-50/70 p-4">
-                    <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-lavender-700">
+                  <section className="overflow-hidden rounded-2xl border border-lavender-200 bg-white shadow-soft">
+                    <div className="flex items-center gap-3 border-b border-lavender-100 bg-gradient-to-r from-lavender-50 to-white px-5 py-4">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lavender-100 text-lavender-700">
                       <BookOpen className="h-4 w-4" />
-                      <span>Topic Summary</span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-slate-700">{viewingNote.summary}</p>
-                    {viewingNote.formulas && viewingNote.formulas.length > 0 && (
-                      <div className="mt-3 space-y-1.5 border-t border-lavender-200 pt-3">
-                        <p className="text-xs font-bold text-slate-700">Detected Formulas:</p>
-                        {viewingNote.formulas.map((f, idx) => (
-                          <div key={idx} className="rounded-xl bg-white px-3 py-2 text-xs">
-                            <span className="font-bold text-lavender-700">{f.name}:</span>{' '}
-                            <code className="font-mono text-slate-800">{f.expression}</code>{' '}
-                            <span className="text-slate-400">(Page {f.source_page || 1})</span>
-                          </div>
-                        ))}
+                      </span>
+                      <div>
+                        <h4 className="text-sm font-extrabold text-slate-900">Quick overview</h4>
+                        <p className="text-xs text-slate-500">The main ideas from this note</p>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                    <div className="space-y-4 p-5">
+                      <p className="text-sm leading-7 text-slate-700 sm:text-base">
+                        {viewingNote.summary || 'No summary is available for this note yet.'}
+                      </p>
+                      {viewingNote.formulas && viewingNote.formulas.length > 0 && (
+                        <div className="space-y-2 border-t border-slate-100 pt-4">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Key formulas
+                          </p>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            {viewingNote.formulas.map((f, idx) => (
+                              <div key={idx} className="rounded-xl border border-lavender-100 bg-lavender-50/50 p-3">
+                                <span className="block text-xs font-bold text-lavender-700">{f.name}</span>
+                                <code className="mt-1 block break-words font-mono text-sm text-slate-800">
+                                  {f.expression}
+                                </code>
+                                <span className="mt-2 block text-[11px] text-slate-400">
+                                  Page {f.source_page || 1}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
 
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-slate-800">Extracted Page-by-Page Text</h4>
+                  <section className="space-y-3">
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <div>
+                        <h4 className="text-base font-extrabold text-slate-900">Read the original text</h4>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Content is grouped by page so it is easier to follow.
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">
+                        {viewingNote.pages?.length || 0} pages
+                      </span>
+                    </div>
                     {(viewingNote.pages || []).map((page) => (
                       <div
                         key={page.page_number}
-                        className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                        className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:border-lavender-200 sm:p-6"
                       >
-                        <span className="mb-2 inline-block rounded-full bg-lavender-100 px-2.5 py-0.5 text-xs font-bold text-lavender-700">
-                          Page {page.page_number}
-                        </span>
-                        <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-700">
+                        <div className="mb-4 flex items-center gap-3">
+                          <span className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-lavender-100 px-2 text-xs font-extrabold text-lavender-700">
+                            {page.page_number}
+                          </span>
+                          <div>
+                            <p className="text-sm font-bold text-slate-800">Page {page.page_number}</p>
+                            <p className="text-[11px] text-slate-400">Extracted lecture text</p>
+                          </div>
+                        </div>
+                        <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-slate-700 sm:text-base">
                           {page.content}
                         </pre>
                       </div>
                     ))}
-                  </div>
+                  </section>
                 </>
               )}
             </div>
